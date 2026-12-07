@@ -1,0 +1,5 @@
+build
+dist
+node_modules
+android-app/android
+android-app/www/strings.json

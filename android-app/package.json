@@ -1,0 +1,10 @@
+{
+  "name": "ronto-android",
+  "version": "1.0.0",
+  "private": true,
+  "devDependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  }
+}

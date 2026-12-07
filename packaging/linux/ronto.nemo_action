@@ -1,0 +1,15 @@
+[Nemo Action]
+# Nemo (Cinnamon) context-menu entry
+Name=Convert with Ronto
+Name[hu]=Konvertálás Rontoval
+Name[de]=Mit Ronto konvertieren
+Name[fr]=Convertir avec Ronto
+Name[es]=Convertir con Ronto
+Name[it]=Converti con Ronto
+Name[pt]=Converter com o Ronto
+Name[pl]=Konwertuj za pomocą Ronto
+Comment=Convert the selected images with Ronto
+Exec=ronto %F
+Icon-Name=ronto
+Selection=notnone
+Mimetypes=image/*;

@@ -1,0 +1,79 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.7.*'
+          arch: win64_msvc2019_64
+          cache: true
+      - run: cmake -S . -B build -A x64
+      - run: cmake --build build --config Release
+      - name: Collect Qt libraries
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory stage | Out-Null
+          Copy-Item build/Release/ronto.exe stage/
+          windeployqt --release --no-translations --no-system-d3d-compiler --no-opengl-sw stage/ronto.exe
+      - name: Installer (NSIS)
+        shell: pwsh
+        run: |
+          choco install nsis -y --no-progress
+          & "C:\Program Files (x86)\NSIS\makensis.exe" /DSTAGE="$PWD\stage" /DVERSION=1.0.0 packaging/windows/ronto.nsi
+          Move-Item packaging/windows/Ronto-1.0.0-setup.exe .
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: Ronto-1.0.0-setup.exe }
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ qt6-base-dev dpkg-dev rpm
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build -j4
+      - run: cd build && cpack -B ../dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: |
+            dist/*.deb
+            dist/*.rpm
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm install
+      - run: npx cap add android
+      - run: node tools/patch-android.js   # adds the native plugin, share targets and shared translations
+      - run: npx @capacitor/assets generate --android --iconBackgroundColor '#7c3aed' --iconBackgroundColorDark '#14111f'
+        continue-on-error: true
+      - run: npx cap sync android
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk ../Ronto.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: android-apk, path: Ronto.apk }
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux, android]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with: { files: out/* }

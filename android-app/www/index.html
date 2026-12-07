@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Ronto</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<style>
+:root{--bg:#f6f3ff;--fg:#221b3a;--card:#fff;--line:#d9d2ee;--acc:#7c3aed;--acc2:#f97316;--dim:#7a7390;--sh:0 10px 30px rgba(80,50,160,.14)}
+[data-theme=dark]{--bg:#14111f;--fg:#ece8f7;--card:#1e1a2e;--line:#3b3357;--acc:#9b7bff;--acc2:#ff9a4d;--dim:#9d97b3;--sh:0 10px 30px rgba(0,0,0,.45)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+::selection{background:color-mix(in srgb,var(--acc) 35%,transparent)}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+background:radial-gradient(900px 500px at 10% -10%,color-mix(in srgb,var(--acc) 14%,transparent),transparent),radial-gradient(800px 500px at 110% 110%,color-mix(in srgb,var(--acc2) 14%,transparent),transparent),var(--bg);
+color:var(--fg);font:15px system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none}
+.top{display:grid;grid-template-columns:1fr minmax(0,440px) 1fr;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:800;letter-spacing:.5px}
+.logo{width:46px;height:46px;filter:drop-shadow(0 4px 8px rgba(124,58,237,.35))}
+.mid{text-align:center;min-width:0}
+#lvname{font-weight:700;font-size:17px;margin-top:8px;min-height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lvname small{opacity:.55;font-weight:500;margin-right:6px}
+.right{display:flex;gap:8px;justify-content:flex-end;min-width:0}
+.right select{min-width:0;padding:8px 6px;font-size:14px}
+/* the track is coloured up to the thumb, grey after it */
+input[type=range]{--pp:.6;width:100%;-webkit-appearance:none;appearance:none;height:10px;border-radius:99px;outline:0;
+background:linear-gradient(90deg,transparent calc(var(--pp)*(100% - 28px) + 14px),var(--line) calc(var(--pp)*(100% - 28px) + 14px)),linear-gradient(90deg,var(--acc2),var(--acc))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:28px;height:28px;border-radius:50%;background:#fff;border:5px solid var(--acc);box-shadow:var(--sh)}
+select,button,input[type=text],.fld{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+select,button{box-shadow:var(--sh)}
+button,select{outline:none}
+input[type=text]{user-select:text;width:100%;min-width:0;outline:none;caret-color:var(--acc)}
+input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 28%,transparent)}
+.fld{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#drop{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;border:3px dashed var(--line);border-radius:24px;background:var(--card);box-shadow:var(--sh);text-align:center;padding:12px}
+#hint{font-size:20px;font-weight:600;opacity:.8}
+#list{width:100%;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;text-align:left}
+.row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--bg);min-width:0;cursor:pointer}
+.row img{width:52px;height:52px;object-fit:cover;border-radius:10px;flex:none;background:var(--line)}
+.row .nm{flex:1;min-width:0}
+.row .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .inf{display:block;font-size:13px;opacity:.85;overflow-wrap:anywhere}
+.row .pth{display:block;font-size:12px;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .side{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
+.row .st{height:24px;min-width:24px;font-size:18px;line-height:24px;text-align:center}
+.row .x{padding:2px 9px;box-shadow:none;border-radius:99px}
+.pri{border:0;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));font-weight:700}
+.btnrow{display:flex;gap:10px;justify-content:center;flex:none}
+#browse{padding:12px 24px;font-size:16px}
+#droid{display:flex;gap:8px;flex-direction:column}
+#droid .frow,#droid label{display:flex;align-items:center;gap:8px;min-width:0}
+#droid .frow>span,#droid label>span{flex:none;width:56px;opacity:.75}
+#droid button{padding:8px 12px;flex:none}
+.bot{display:flex;align-items:center;gap:14px}
+#status{flex:1;min-width:0;opacity:.85;overflow-wrap:anywhere;font-size:14px}
+#ok{padding:14px 40px;font-weight:800;font-size:18px;border-radius:16px;flex:none}
+#ok:disabled{opacity:.5}
+button:active{transform:translateY(1px)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+#modal .box{background:var(--card);border-radius:20px;padding:20px;width:min(420px,100%);box-shadow:var(--sh);display:flex;flex-direction:column;gap:12px}
+#modal h3{margin:0}#modal .btns{display:flex;gap:10px;justify-content:flex-end}#modal .btns button{padding:10px 22px}
+#modal .frow{display:flex;gap:8px;align-items:center;min-width:0}
+@media(max-width:640px){.top{grid-template-columns:auto 1fr}.mid{grid-column:1/3;grid-row:2}.right{flex:1}}
+</style></head><body>
+<div class="top">
+  <div class="brand"><!--LOGO--><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><defs><clipPath id="c"><rect x="96" y="132" width="320" height="260" rx="28"/></clipPath></defs>
+<path d="M132 150 L110 70 L192 124Z" fill="#fff"/><path d="M380 150 L402 70 L320 124Z" fill="#fff"/>
+<rect x="96" y="132" width="320" height="260" rx="28" fill="#fff"/>
+<g clip-path="url(#c)"><rect x="96" y="132" width="320" height="260" fill="#bfe3ff"/><circle cx="190" cy="205" r="30" fill="#ffd23f"/>
+<path d="M96 392 L196 262 L262 340 L326 250 L416 392Z" fill="#4c8c4a"/><rect x="296" y="132" width="40" height="40" fill="#c7e6ff"/><rect x="336" y="132" width="40" height="40" fill="#b4dcff"/><rect x="376" y="132" width="40" height="40" fill="#c7e6ff"/><rect x="296" y="172" width="40" height="40" fill="#b4dcff"/><rect x="336" y="172" width="40" height="40" fill="#ffe27a"/><rect x="376" y="172" width="40" height="40" fill="#c7e6ff"/><rect x="296" y="212" width="40" height="40" fill="#bfe3ff"/><rect x="336" y="212" width="40" height="40" fill="#a9d6fb"/><rect x="376" y="212" width="40" height="40" fill="#b4dcff"/><rect x="296" y="252" width="40" height="40" fill="#a9d6fb"/><rect x="336" y="252" width="40" height="40" fill="#5a9a56"/><rect x="376" y="252" width="40" height="40" fill="#bfe3ff"/><rect x="296" y="292" width="40" height="40" fill="#4c8c4a"/><rect x="336" y="292" width="40" height="40" fill="#3f7d3d"/><rect x="376" y="292" width="40" height="40" fill="#6aa84f"/><rect x="296" y="332" width="40" height="40" fill="#3f7d3d"/><rect x="336" y="332" width="40" height="40" fill="#5a9a56"/><rect x="376" y="332" width="40" height="40" fill="#4c8c4a"/><rect x="296" y="372" width="40" height="40" fill="#4c8c4a"/><rect x="336" y="372" width="40" height="40" fill="#3f7d3d"/><rect x="376" y="372" width="40" height="40" fill="#5a9a56"/></g></svg><!--/LOGO-->Ronto</div>
+  <div class="mid"><input id="q" type="range" min="1" max="10" step="1"><div id="lvname"></div></div>
+  <div class="right"><select id="theme"></select><select id="lang"></select></div>
+</div>
+<div id="drop"><div id="hint"></div><div id="list"></div>
+  <div class="btnrow"><button id="browse" class="pri"></button><button id="clear"></button></div></div>
+<div id="droid">
+  <div class="frow"><span id="lblFolder"></span><div class="fld" id="folderLbl"></div><button id="pick"></button><button id="defBtn">↺</button></div>
+  <label id="oneRow"><span id="lblName"></span><input type="text" id="oneName" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+</div>
+<div class="bot"><div id="status"></div><button id="ok" class="pri">OK</button></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<script>
+// level table: [short side in px (0 = original), quality]
+const LV=[[720,20],[720,35],[900,40],[1080,50],[1080,65],[1440,72],[1440,80],[2160,85],[2160,92],[0,98]];
+const EMO=['🥔','📱','📠','👵','🆗','🧐','😎','☕','🔍','✨'];
+const DEF={label:'Pictures/Ronto',media:'Pictures/Ronto'};
+const $=id=>document.getElementById(id), ls=localStorage;
+const R=()=>Capacitor.Plugins.Ronto;
+
+// ---- translations (shared with the desktop app: strings.json) ----
+const I18N={}, CODES=[];
+const sysLang=()=>{for(const l of (navigator.languages||[navigator.language])){const c=(l||'').slice(0,2).toLowerCase();if(I18N[c])return c}return 'en'};
+const effLang=()=>st.lang==='system'?sysLang():st.lang;
+function tx(k,...a){let s=I18N[effLang()].strings[k]??I18N.en.strings[k]??k;a.forEach((v,i)=>{s=s.replace('{'+i+'}',v)});return s}
+const levelName=i=>(I18N[effLang()].levels||I18N.en.levels)[i];
+
+let savedFolder=null; try{savedFolder=JSON.parse(ls.folderObj||'null')}catch(e){}
+const st={lang:ls.lang||'system',theme:ls.theme||'system',q:+(ls.q||7),folder:savedFolder||DEF};
+const dq=matchMedia('(prefers-color-scheme:dark)');
+const effTheme=()=>st.theme==='system'?(dq.matches?'dark':'light'):st.theme;
+let items=[], nid=0, working=false, runMsg=false, estGen=0, estTimer=null, prepQ=Promise.resolve();
+const nameOf=it=>it.src.name;
+const baseOf=it=>nameOf(it).replace(/\.[^.]+$/,'');
+const outBase=it=>it.nameOv!=null?it.nameOv:`${baseOf(it)}_${st.q}`;
+const folderOf=it=>it.folderOv||st.folder;
+const flabel=f=>'📁 '+f.label;
+function fmt(b){const u=['B','KB','MB','GB'];let i=0,v=b;while(v>=1024&&i<3){v/=1024;i++}
+  return new Intl.NumberFormat(effLang(),{maximumFractionDigits:i?1:0}).format(v)+' '+u[i]}
+function outFmt(f){const ty=(f.type||'').toLowerCase(),n=f.name.toLowerCase();
+  if(ty==='image/png'||n.endsWith('.png'))return['image/png','png'];
+  if(ty==='image/webp'||n.endsWith('.webp'))return['image/webp','webp'];
+  return['image/jpeg','jpg'];}
+
+function render(){
+  document.documentElement.dataset.theme=effTheme(); document.documentElement.lang=effLang();
+  $('q').value=st.q; $('q').style.setProperty('--pp',(st.q-1)/9);
+  $('lvname').innerHTML=`<small>${st.q}/10</small>${EMO[st.q-1]} ${levelName(st.q-1)}`;
+  fillCombos();
+  $('hint').textContent=tx('tap'); $('hint').style.display=items.length?'none':'block';
+  $('browse').textContent=items.length?tx('more'):tx('browse'); $('clear').textContent=tx('clear'); $('clear').style.display=items.length?'':'none';
+  $('lblFolder').textContent=tx('folder'); $('lblName').textContent=tx('name'); $('pick').textContent=tx('pick');
+  $('folderLbl').textContent=flabel(st.folder); $('defBtn').style.display=(!st.folder.uri&&st.folder.label===DEF.label)?'none':'';
+  $('oneRow').style.display=items.length===1?'flex':'none';
+  if(items.length===1&&document.activeElement!==$('oneName'))$('oneName').value=outBase(items[0]);
+  const L=$('list'); L.innerHTML='';
+  items.forEach(it=>{
+    const r=document.createElement('div'); r.className='row';
+    const im=document.createElement('img'); if(it.thumb)im.src=it.thumb;
+    const nm=document.createElement('div'); nm.className='nm'; nm.innerHTML='<b></b><span class="inf"></span><span class="pth"></span>';
+    nm.children[0].textContent=nameOf(it);
+    const ext=outFmt(it.src)[1], e=it.est[st.q];
+    let info;
+    if(it.status==='done')info=tx('saved',fmt(it.savedSize));
+    else if(!e)info=tx('calc');
+    else if(e.size<0)info=tx('no_est');
+    else if(e.kept)info=tx('stay',fmt(it.src.size));
+    else info=tx('est_item',fmt(e.size),fmt(it.src.size));
+    nm.children[1].textContent=info+(it.note?' · '+it.note:'');
+    nm.children[2].textContent=`${folderOf(it).label}/${outBase(it)}.${ext}`;
+    const side=document.createElement('div'); side.className='side';
+    const s=document.createElement('div'); s.className='st'; s.textContent={busy:'⏳',done:'✅',err:'⚠️'}[it.status]||'';
+    const x=document.createElement('button'); x.className='x'; x.textContent='✕';
+    x.onclick=e2=>{e2.stopPropagation();if(!working){items=items.filter(i=>i!==it);runMsg=false;render();summary()}};
+    side.append(s,x); r.append(im,nm,side); r.onclick=()=>editItem(it); L.append(r);
+  });
+}
+// theme / language selectors (first entry = follow the system)
+function fillCombos(){
+  const th=$('theme'), lg=$('lang');
+  const tv=['system','light','dark'], tt=[tx('system'),tx('theme_light'),tx('theme_dark')];
+  if(th.options.length!==3)tv.forEach(v=>th.add(new Option('',v)));
+  tt.forEach((t,i)=>{th.options[i].text=t}); th.value=st.theme;
+  if(lg.options.length!==CODES.length+1){lg.add(new Option('','system'));CODES.forEach(c=>lg.add(new Option(I18N[c].name,c)))}
+  lg.options[0].text=tx('system'); lg.value=st.lang;
+}
+function summary(){
+  if(working||runMsg)return;
+  if(!items.length){$('status').textContent='';return}
+  let tot=0,orig=0,all=true;
+  items.forEach(i=>{orig+=i.src.size;const e=i.est[st.q];if(!e)all=false;else if(e.size>=0)tot+=e.size});
+  $('status').textContent=all?tx('est_total',fmt(tot),fmt(orig)):tx('est_wait');
+}
+function save(){ls.lang=st.lang;ls.theme=st.theme;ls.q=st.q;ls.folderObj=JSON.stringify(st.folder);render()}
+$('q').oninput=e=>{st.q=+e.target.value;
+  if(!working){runMsg=false;items.forEach(i=>{i.status='';i.note='';i.savedSize=0})}
+  save();summary();scheduleEst()};
+$('theme').onchange=e=>{st.theme=e.target.value;save()};
+$('lang').onchange=e=>{st.lang=e.target.value;save();summary()};
+dq.addEventListener('change',()=>{if(st.theme==='system')render()});
+$('oneName').onchange=e=>{if(items[0]){items[0].nameOv=e.target.value.trim()||null;render()}};
+$('clear').onclick=()=>{if(!working){items=[];runMsg=false;$('status').textContent='';render()}};
+
+// ---- fast size estimation ----
+// Decode each image once per target size, keep a few small crops, encode only those crops and
+// extrapolate to the full area. Levels that share a target size reuse the crops (very cheap).
+const CROP=256;
+function targetSize(it,side){const s=Math.min(it.w,it.h);return side&&s>side?[Math.round(it.w*side/s),Math.round(it.h*side/s)]:[it.w,it.h]}
+async function getSamples(it,side){
+  it.samp=it.samp||{}; if(it.samp[side])return it.samp[side];
+  const [tw,th]=targetSize(it,side), resized=tw!==it.w||th!==it.h;
+  const bmp=resized?await createImageBitmap(it.src,{resizeWidth:tw,resizeHeight:th,resizeQuality:'medium'}):await createImageBitmap(it.src);
+  const cw=Math.min(CROP,tw), ch=Math.min(CROP,th);
+  const spots=(tw*th>3*cw*ch)?[[.2,.2],[.5,.5],[.8,.8]]:[[.5,.5]];
+  const crops=spots.map(([fx,fy])=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;
+    c.getContext('2d').drawImage(bmp,Math.round((tw-cw)*fx),Math.round((th-ch)*fy),cw,ch,0,0,cw,ch);return c});
+  if(bmp.close)bmp.close();
+  return it.samp[side]={tw,th,resized,crops,cw,ch};
+}
+const toBlob=(c,m,q)=>new Promise(r=>c.toBlob(r,m,q));
+function posterize(x,w,h,q){const id=x.getImageData(0,0,w,h),d=id.data,k=q>=85?4:q>=65?8:q>=45?16:32;
+  for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)d[i+j]=Math.min(255,Math.round(d[i+j]/k)*k);x.putImageData(id,0,0)}
+async function estimate(it,level){
+  const [side,q]=LV[level-1],[mime]=outFmt(it.src), S=await getSamples(it,side);
+  const over=mime==='image/jpeg'?620:0;   // fixed JPEG header bytes, paid once per file
+  let bytes=0;
+  for(const c of S.crops){
+    const w=document.createElement('canvas'); w.width=S.cw; w.height=S.ch; const x=w.getContext('2d');
+    if(mime!=='image/png'){x.fillStyle='#fff';x.fillRect(0,0,S.cw,S.ch)}
+    x.drawImage(c,0,0);
+    if(mime==='image/png'&&q<95)posterize(x,S.cw,S.ch,q);
+    bytes+=Math.max(0,(await toBlob(w,mime,q/100)).size-over);
+  }
+  const est=bytes*(S.tw*S.th)/(S.cw*S.ch*S.crops.length)+over;
+  const kept=!S.resized&&it.src.type===mime&&est>=it.src.size;
+  return{size:Math.round(kept?it.src.size:est),kept};
+}
+function scheduleEst(){clearTimeout(estTimer);estTimer=setTimeout(runEst,200)}
+async function runEst(){
+  const gen=++estGen, lv=st.q;
+  for(const it of items){
+    if(gen!==estGen)return;
+    if(it.est[lv])continue;
+    if(it.bad){it.est[lv]={size:-1};continue}
+    if(!it.w)continue;   // still being analysed; scheduleEst runs again when it is ready
+    try{it.est[lv]=await estimate(it,lv)}catch(e){it.est[lv]={size:-1}}
+    if(gen===estGen&&lv===st.q&&!working){render();summary()}
+    await new Promise(r=>setTimeout(r,0));   // let the UI breathe on slow phones
+  }
+  if(gen===estGen&&!working){render();summary()}
+}
+// one-time per image: read the size and make a tiny thumbnail (so the list never re-decodes big photos)
+async function prep(it){
+  const url=URL.createObjectURL(it.src);
+  try{
+    const im=new Image(); im.src=url; await im.decode();
+    it.w=im.naturalWidth; it.h=im.naturalHeight;
+    if(!it.w||!it.h)throw new Error('size');
+    const c=document.createElement('canvas'); c.width=c.height=104; const x=c.getContext('2d');
+    const k=Math.max(104/it.w,104/it.h); x.drawImage(im,(104-it.w*k)/2,(104-it.h*k)/2,it.w*k,it.h*k);
+    it.thumb=c.toDataURL('image/jpeg',.7);
+  }catch(e){it.bad=true}
+  URL.revokeObjectURL(url);
+  render(); summary(); scheduleEst();
+}
+async function encode(it,level){   // exact encode, used when saving (same resampling as the estimate)
+  const f=it.src,[side,q]=LV[level-1],[mime,ext]=outFmt(f);
+  if(!it.w){const p=await createImageBitmap(f);it.w=p.width;it.h=p.height;if(p.close)p.close()}
+  const [w,h]=targetSize(it,side), resized=w!==it.w||h!==it.h;
+  const bmp=resized?await createImageBitmap(f,{resizeWidth:w,resizeHeight:h,resizeQuality:'medium'}):await createImageBitmap(f);
+  const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d');
+  if(mime!=='image/png'){x.fillStyle='#fff';x.fillRect(0,0,w,h)}
+  x.drawImage(bmp,0,0); if(bmp.close)bmp.close();
+  if(mime==='image/png'&&q<95)posterize(x,w,h,q);
+  let blob=await toBlob(c,mime,q/100);
+  const kept=!resized&&f.type===mime&&blob.size>=f.size;
+  if(kept)blob=f;
+  return{blob,mime,ext,kept};
+}
+function addItems(list){
+  list.forEach(src=>{
+    if(!/\.(jpe?g|png|webp|avif|gif|tiff?|svg|heic|heif)$/i.test(src.name)&&!/^image\//.test(src.type))return;
+    const it={id:++nid,src,thumb:'',w:0,h:0,status:'',note:'',nameOv:null,folderOv:null,est:{},savedSize:0};
+    items.push(it); prepQ=prepQ.then(()=>prep(it));
+  });
+  runMsg=false; render(); summary();
+}
+// ---- modal ----
+function modal(title,body,buttons){
+  const b=$('mbox'); b.innerHTML=''; const h=document.createElement('h3'); h.textContent=title; b.append(h);
+  if(body)b.append(body);
+  const bt=document.createElement('div'); bt.className='btns';
+  buttons.forEach(x=>{const e=document.createElement('button'); e.textContent=x.label; if(x.pri)e.className='pri';
+    e.onclick=()=>{$('modal').style.display='none';x.cb&&x.cb()}; bt.append(e)});
+  b.append(bt); $('modal').style.display='flex';
+}
+async function pickFolder(){try{const r=await R().pickFolder();return{uri:r.uri,label:r.label}}catch(e){return null}}
+function editItem(it){
+  if(working)return;
+  const w=document.createElement('div'); w.style.cssText='display:flex;flex-direction:column;gap:10px';
+  let fo=it.folderOv;
+  const lbl=document.createElement('div'); lbl.className='fld';
+  const show=()=>{lbl.textContent=flabel(fo||st.folder)+(fo?'':' ('+tx('default_tag')+')')};
+  const pk=document.createElement('button'); pk.textContent=tx('pick');
+  pk.onclick=async()=>{const f=await pickFolder();if(f){fo=f;show()}};
+  const rs=document.createElement('button'); rs.textContent='↺'; rs.onclick=()=>{fo=null;show()};
+  const fr=document.createElement('div'); fr.className='frow'; fr.append(lbl,pk,rs); show();
+  const n=document.createElement('input'); n.type='text'; n.value=outBase(it); n.autocomplete='off'; n.spellcheck=false;
+  w.append(Object.assign(document.createElement('div'),{textContent:tx('folder')}),fr,Object.assign(document.createElement('div'),{textContent:tx('name')}),n);
+  modal(tx('edit'),w,[{label:tx('cancel')},{label:tx('ok'),pri:true,cb:()=>{it.folderOv=fo;it.nameOv=n.value.trim()||null;render()}}]);
+}
+const b64=blob=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(blob)});
+async function nativeSave(it){
+  const r=await encode(it,st.q), f=folderOf(it);
+  if(r.kept)it.note=tx('kept');
+  const res=await R().saveImage({data:await b64(r.blob),name:`${outBase(it)}.${r.ext}`,mime:r.mime,folder:f.media||'',treeUri:f.uri||''});
+  it.savedSize=r.blob.size;
+  return res.uri;
+}
+async function pullShared(){   // images shared to Ronto from other apps
+  try{const r=await R().getShared(); if(!r.files.length)return;
+    const fs=await Promise.all(r.files.map(async o=>{const b=await (await fetch(Capacitor.convertFileSrc(o.path))).blob();
+      return new File([b],o.name,{type:o.type||b.type})}));
+    addItems(fs);}catch(e){$('status').textContent=tx('err')+e}
+}
+const picker=document.createElement('input'); picker.type='file'; picker.accept='image/*'; picker.multiple=true;
+picker.onchange=()=>{addItems([...picker.files]);picker.value=''};
+$('browse').onclick=e=>{e.stopPropagation();picker.click()};
+$('drop').onclick=e=>{if(e.target.id==='drop'||e.target.id==='hint')picker.click()};
+$('pick').onclick=async()=>{const f=await pickFolder();if(f){st.folder=f;save()}};
+$('folderLbl').onclick=$('pick').onclick;
+$('defBtn').onclick=()=>{st.folder=DEF;save()};
+$('ok').onclick=async()=>{
+  if(working)return;
+  if(!items.length){$('status').textContent=tx('none');return}
+  working=true; runMsg=true; $('ok').disabled=true; $('status').textContent=tx('busy');
+  let dn=0,er=0,uris=[];
+  for(const it of items){   // always from the original image, so it can be converted again at another level
+    it.status='busy'; it.note=''; render();
+    try{uris.push(await nativeSave(it)); it.status='done'; dn++}
+    catch(err){it.status='err'; it.note=String(err.message||err); er++}
+    render();
+  }
+  working=false; $('ok').disabled=false;
+  $('status').textContent=tx('done',dn)+(er?tx('done_failed',er):'');
+  if(uris.length)modal(uris.length>1?tx('share_many'):tx('share_one'),null,[{label:tx('no')},{label:tx('yes'),pri:true,cb:()=>R().shareImages({uris}).catch(()=>{})}]);
+};
+(async()=>{
+  const r=await (await fetch('strings.json')).json();
+  r.languages.forEach(l=>{I18N[l.code]=l;CODES.push(l.code)});
+  if(!CODES.includes(st.lang)&&st.lang!=='system')st.lang='system';
+  render();
+  pullShared();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullShared()});
+  window.addEventListener('focus',pullShared);
+})();
+</script></body></html>
