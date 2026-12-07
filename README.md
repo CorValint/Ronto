@@ -2,6 +2,9 @@
 
 Drop-in image downgrader. Drop one or many images, pick a quality level on a 10-step slider
 (each level has a funny name), press OK. Desktop app (C++ / Qt 6) for Windows and Linux, plus an Android app.
+This is just my hobby project, i vibe coded it for my family members, for downgrading images in an easy, user friendly way, to send them easily via email.
+I'm not a professional programmer, so please don't expect professional work, this project is largely made with the help of Claude.
+BTW "Ronto" comes from the Hungarian word rontó, meaning "spoiler", "ruiner", or "corruptor". It literally describes what the app does: it intentionally degrades and ruins image quality.
 
 ## Features
 * 10 levels, from "Potato mode" (720p, heavy compression) to "Barely ruined" (original size, light compression).
