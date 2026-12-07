@@ -4,7 +4,7 @@
    "code": "en",
    "name": "English",
    "strings": {
-    "system": "System default",
+    "system": "System",
     "theme_light": "☀ Light",
     "theme_dark": "🌙 Dark",
     "drop": "Drop your images here!",
@@ -59,7 +59,7 @@
    "code": "hu",
    "name": "Magyar",
    "strings": {
-    "system": "Rendszer alapértelmezése",
+    "system": "Rendszer",
     "theme_light": "☀ Világos",
     "theme_dark": "🌙 Sötét",
     "drop": "Dobd ide a képeket!",
@@ -114,7 +114,7 @@
    "code": "de",
    "name": "Deutsch",
    "strings": {
-    "system": "Systemstandard",
+    "system": "System",
     "theme_light": "☀ Hell",
     "theme_dark": "🌙 Dunkel",
     "drop": "Bilder hier ablegen!",
@@ -169,7 +169,7 @@
    "code": "fr",
    "name": "Français",
    "strings": {
-    "system": "Par défaut du système",
+    "system": "Système",
     "theme_light": "☀ Clair",
     "theme_dark": "🌙 Sombre",
     "drop": "Déposez vos images ici !",
@@ -224,7 +224,7 @@
    "code": "es",
    "name": "Español",
    "strings": {
-    "system": "Predeterminado del sistema",
+    "system": "Sistema",
     "theme_light": "☀ Claro",
     "theme_dark": "🌙 Oscuro",
     "drop": "¡Suelta aquí tus imágenes!",
@@ -279,7 +279,7 @@
    "code": "it",
    "name": "Italiano",
    "strings": {
-    "system": "Predefinito di sistema",
+    "system": "Sistema",
     "theme_light": "☀ Chiaro",
     "theme_dark": "🌙 Scuro",
     "drop": "Trascina qui le immagini!",
@@ -334,7 +334,7 @@
    "code": "pt",
    "name": "Português",
    "strings": {
-    "system": "Predefinição do sistema",
+    "system": "Sistema",
     "theme_light": "☀ Claro",
     "theme_dark": "🌙 Escuro",
     "drop": "Largue as imagens aqui!",
@@ -389,7 +389,7 @@
    "code": "pl",
    "name": "Polski",
    "strings": {
-    "system": "Domyślne systemowe",
+    "system": "System",
     "theme_light": "☀ Jasny",
     "theme_dark": "🌙 Ciemny",
     "drop": "Upuść obrazy tutaj!",
