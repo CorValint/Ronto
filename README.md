@@ -7,7 +7,7 @@ I'm not a professional programmer, so please don't expect professional work, thi
 
 BTW "Ronto" comes from the Hungarian word rontó, meaning "spoiler", "ruiner", or "corruptor". It literally describes what the app does: it intentionally degrades and ruins image quality.
 
-Needless to say, I'm fed up with AI slop, like the majority of my generation, therefore no AI was used in the project for generating "artwork", all the icons are made by me.
+Needless to say, I'm fed up with AI slop, like the majority of my generation, therefore no AI was used in the project for generating "artwork", the icon is made by me, and is based on the OG Windows XP wallpaper.
 
 ## Features
 * 10 levels, from "Potato mode" (720p, heavy compression) to "Barely ruined" (original size, light compression).
