@@ -33,7 +33,6 @@ if(UNIX AND NOT APPLE)
             DESTINATION share/icons/hicolor/${S}x${S}/apps RENAME ronto.png)
   endforeach()
   install(FILES resources/icons/128x128.png DESTINATION share/pixmaps RENAME ronto.png)
-  install(FILES resources/icon.svg DESTINATION share/icons/hicolor/scalable/apps RENAME ronto.svg)
 
   # Right-click entries for file managers
   install(FILES packaging/linux/ronto-servicemenu.desktop DESTINATION share/kio/servicemenus RENAME ronto.desktop)
@@ -63,7 +62,6 @@ if(UNIX AND NOT APPLE)
   set(CPACK_RPM_POST_UNINSTALL_SCRIPT_FILE "${CMAKE_SOURCE_DIR}/packaging/linux/postinst.sh")
   # Directories owned by other packages must not be listed in our RPM (avoids file conflicts)
   set(_excl /usr/share/applications /usr/share/pixmaps /usr/share/icons /usr/share/icons/hicolor
-            /usr/share/icons/hicolor/scalable /usr/share/icons/hicolor/scalable/apps
             /usr/share/kio /usr/share/kio/servicemenus /usr/share/nemo /usr/share/nemo/actions
             /usr/share/file-manager /usr/share/file-manager/actions)
   foreach(S ${ICON_SIZES})
